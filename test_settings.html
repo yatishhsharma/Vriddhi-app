@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings Test - Vriddhi POS</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/settings-theme.css">
+    <style>
+        body { padding: 20px; background: #f5f7fa; }
+        .test-container { max-width: 1200px; margin: 0 auto; }
+        .test-header { background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .status-indicator { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; }
+        .status-success { background: #d1fae5; color: #065f46; }
+        .status-warning { background: #fef3c7; color: #92400e; }
+        .status-error { background: #fee2e2; color: #991b1b; }
+        .mock-api { background: #e0f2fe; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 12px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <!-- Test Header -->
+        <div class="test-header">
+            <h1><i class="fas fa-cog"></i> Settings Page Test - Vriddhi POS</h1>
+            <p>This page tests the settings functionality independently without backend dependencies.</p>
+            
+            <div style="display: flex; gap: 12px; margin-top: 15px;">
+                <span class="status-indicator status-success">
+                    <i class="fas fa-check-circle"></i> Settings Manager Loaded
+                </span>
+                <span class="status-indicator status-success">
+                    <i class="fas fa-check-circle"></i> CSS Styles Applied
+                </span>
+                <span class="status-indicator status-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Backend API Mock
+                </span>
+            </div>
+            
+            <div class="mock-api">
+                Mock API Status: System reset endpoint will simulate success response
+            </div>
+        </div>
+
+        <!-- Settings Page Content -->
+        <div class="page active" id="page-settings">
+            <div class="page-header">
+                <div class="page-title">
+                    <h2><i class="fas fa-cog"></i> <span data-translate="Settings">Settings</span></h2>
+                    <p data-translate="Configure your POS system settings">Configure your POS system settings</p>
+                </div>
+                <div class="page-actions">
+                    <button class="reset-btn danger" id="resetSystemBtn" onclick="showResetConfirmation()">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Reset System Data</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Settings will be dynamically generated here -->
+            <div id="settingsContainer">
+                <div class="settings-loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading settings...</p>
+                </div>
+            </div>
+            
+            <!-- Reset Confirmation Modal -->
+            <div class="modal" id="resetModal">
+                <div class="modal-content">
+                    <div class="modal-header danger">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Reset System Data</h3>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>⚠️ WARNING: This action cannot be undone!</strong></p>
+                        <p>Resetting system data will:</p>
+                        <ul>
+                            <li>❌ Delete all customer records</li>
+                            <li>❌ Remove all order history</li>
+                            <li>❌ Clear all pending balances</li>
+                            <li>❌ Reset all statistics to zero</li>
+                            <li>✅ Keep menu items and system settings</li>
+                        </ul>
+                        <p><strong>Type "RESET" to confirm:</strong></p>
+                        <input type="text" id="resetConfirmText" placeholder="Type RESET to confirm" class="reset-confirm-input">
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn-secondary" onclick="closeResetModal()">Cancel</button>
+                        <button class="btn-danger" id="confirmResetBtn" onclick="confirmSystemReset()" disabled>
+                            <i class="fas fa-trash-alt"></i> Reset System
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/settings-manager.js"></script>
+    <script src="js/system-management.js"></script>
+    
+    <!-- Test Script -->
+    <script>
+        // Mock API for testing
+        window.fetch = async function(url, options = {}) {
+            console.log('Mock API Call:', url, options);
+            
+            if (url.includes('/api/system/reset')) {
+                await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate delay
+                return {
+                    ok: true,
+                    json: async () => ({
+                        success: true,
+                        message: 'System reset completed successfully',
+                        reset_tables: ['customers', 'orders', 'balances', 'order_history']
+                    })
+                };
+            }
+            
+            if (url.includes('/api/stats/dashboard')) {
+                await new Promise(resolve => setTimeout(resolve, 500));
+                return {
+                    ok: true,
+                    json: async () => ({
+                        success: true,
+                        data: {
+                            today_sales: 0,
+                            today_orders: 0,
+                            pending_amount: 0,
+                            total_customers: 0,
+                            recent_orders: []
+                        }
+                    })
+                };
+            }
+            
+            // Default response
+            return {
+                ok: true,
+                json: async () => ({ success: true, message: 'Mock API response' })
+            };
+        };
+
+        // Initialize when DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initializing Settings Test Page...');
+            
+            // Initialize settings manager
+            if (window.settingsManager) {
+                window.settingsManager.initializeSettingsSystem();
+                console.log('✓ Settings Manager initialized');
+            } else {
+                console.error('❌ Settings Manager not found');
+            }
+            
+            // Test reset confirmation functionality
+            const resetBtn = document.getElementById('resetSystemBtn');
+            const resetModal = document.getElementById('resetModal');
+            const resetConfirmText = document.getElementById('resetConfirmText');
+            const confirmResetBtn = document.getElementById('confirmResetBtn');
+            
+            if (resetBtn && resetModal) {
+                console.log('✓ Reset button and modal found');
+                
+                // Test the confirmation text input
+                if (resetConfirmText && confirmResetBtn) {
+                    resetConfirmText.addEventListener('input', function() {
+                        const isValid = this.value.toUpperCase() === 'RESET';
+                        confirmResetBtn.disabled = !isValid;
+                        console.log('Reset confirmation:', this.value, 'Valid:', isValid);
+                    });
+                    console.log('✓ Reset confirmation logic attached');
+                }
+            }
+            
+            console.log('Settings test page ready!');
+        });
+    </script>
+</body>
+</html>

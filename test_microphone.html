@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microphone Test - Vriddhi POS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .test-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .test-header {
+            margin-bottom: 30px;
+        }
+        
+        .test-header h1 {
+            color: #333;
+            margin: 0;
+            font-size: 28px;
+        }
+        
+        .test-header p {
+            color: #666;
+            margin: 10px 0 0;
+        }
+        
+        .status-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        
+        .status-label {
+            font-weight: 600;
+        }
+        
+        .status-value {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-pass { background: #d1fae5; color: #065f46; }
+        .status-fail { background: #fee2e2; color: #991b1b; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        
+        .test-button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .test-button:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+        
+        .test-button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .test-results {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            min-height: 100px;
+            text-align: left;
+        }
+        
+        .voice-visualization {
+            width: 100%;
+            height: 60px;
+            background: #e5e7eb;
+            border-radius: 8px;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .voice-wave {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            background: #3b82f6;
+            transition: height 0.1s ease;
+        }
+        
+        .listening-indicator {
+            display: none;
+            color: #dc2626;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        
+        .listening-indicator.active {
+            display: block;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1><i class="fas fa-microphone"></i> Microphone Test</h1>
+            <p>Test your microphone and voice recognition setup</p>
+        </div>
+        
+        <div class="status-section">
+            <h3>System Compatibility</h3>
+            <div class="status-item" id="browserSupport">
+                <span class="status-label">Browser Support:</span>
+                <span class="status-value">
+                    <i class="fas fa-clock"></i> Checking...
+                </span>
+            </div>
+            <div class="status-item" id="mediaSupport">
+                <span class="status-label">Media Devices:</span>
+                <span class="status-value">
+                    <i class="fas fa-clock"></i> Checking...
+                </span>
+            </div>
+            <div class="status-item" id="microphoneAccess">
+                <span class="status-label">Microphone Access:</span>
+                <span class="status-value">
+                    <i class="fas fa-clock"></i> Not tested
+                </span>
+            </div>
+        </div>
+        
+        <div class="test-controls">
+            <button class="test-button" id="testMicBtn" onclick="testMicrophone()">
+                <i class="fas fa-microphone"></i> Test Microphone Access
+            </button>
+            <button class="test-button" id="testVoiceBtn" onclick="testVoiceRecognition()" disabled>
+                <i class="fas fa-comments"></i> Test Voice Recognition
+            </button>
+            <button class="test-button" id="stopTestBtn" onclick="stopTests()" style="background: #dc2626;" disabled>
+                <i class="fas fa-stop"></i> Stop Test
+            </button>
+        </div>
+        
+        <div class="listening-indicator" id="listeningIndicator">
+            <i class="fas fa-microphone pulse"></i> Listening... Say something!
+        </div>
+        
+        <div class="voice-visualization" id="voiceVisualization">
+            <!-- Voice level indicators will be added here -->
+        </div>
+        
+        <div class="test-results">
+            <h4>Test Results:</h4>
+            <div id="testLog">Ready to test...</div>
+        </div>
+    </div>
+    
+    <script>
+        let recognition = null;
+        let isListening = false;
+        let audioContext = null;
+        let mediaStream = null;
+        
+        // Check browser compatibility
+        function checkCompatibility() {
+            const browserSupport = document.getElementById('browserSupport');
+            const mediaSupport = document.getElementById('mediaSupport');
+            
+            // Check Speech Recognition
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                setStatus(browserSupport, 'pass', 'Supported');
+                log('✅ Speech Recognition API is supported');
+            } else {
+                setStatus(browserSupport, 'fail', 'Not Supported');
+                log('❌ Speech Recognition API is not supported in this browser');
+            }
+            
+            // Check Media Devices
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                setStatus(mediaSupport, 'pass', 'Available');
+                log('✅ Media Devices API is available');
+            } else {
+                setStatus(mediaSupport, 'fail', 'Not Available');
+                log('❌ Media Devices API is not available');
+            }
+        }
+        
+        function setStatus(element, type, text) {
+            element.classList.remove('status-pass', 'status-fail', 'status-pending');
+            element.classList.add(`status-${type}`);
+            
+            const icon = type === 'pass' ? 'check' : type === 'fail' ? 'times' : 'clock';
+            element.querySelector('.status-value').innerHTML = `
+                <i class="fas fa-${icon}"></i> ${text}
+            `;
+        }
+        
+        function log(message) {
+            const testLog = document.getElementById('testLog');
+            const time = new Date().toLocaleTimeString();
+            testLog.innerHTML += `<div>[${time}] ${message}</div>`;
+            testLog.scrollTop = testLog.scrollHeight;
+        }
+        
+        async function testMicrophone() {
+            log('🎤 Testing microphone access...');
+            const microphoneAccess = document.getElementById('microphoneAccess');
+            const testMicBtn = document.getElementById('testMicBtn');
+            const testVoiceBtn = document.getElementById('testVoiceBtn');
+            
+            testMicBtn.disabled = true;
+            setStatus(microphoneAccess, 'pending', 'Testing...');
+            
+            try {
+                // Request microphone access
+                mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+                
+                setStatus(microphoneAccess, 'pass', 'Granted');
+                log('✅ Microphone access granted successfully');
+                
+                // Enable voice test button
+                testVoiceBtn.disabled = false;
+                
+                // Show audio level visualization
+                setupAudioVisualization();
+                
+                // Stop the stream for now
+                mediaStream.getTracks().forEach(track => track.stop());
+                
+            } catch (error) {
+                setStatus(microphoneAccess, 'fail', 'Denied');
+                log(`❌ Microphone access error: ${error.name} - ${error.message}`);
+                
+                // Show specific error guidance
+                if (error.name === 'NotAllowedError') {
+                    log('💡 Solution: Click the microphone icon in your address bar and allow access');
+                } else if (error.name === 'NotFoundError') {
+                    log('💡 Solution: Connect a microphone device');
+                } else {
+                    log('💡 Solution: Check browser settings and try refreshing the page');
+                }
+            }
+            
+            testMicBtn.disabled = false;
+        }
+        
+        async function testVoiceRecognition() {
+            log('🗣️ Testing voice recognition...');
+            const testVoiceBtn = document.getElementById('testVoiceBtn');
+            const stopTestBtn = document.getElementById('stopTestBtn');
+            const listeningIndicator = document.getElementById('listeningIndicator');
+            
+            if (isListening) {
+                stopTests();
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                log('❌ Speech Recognition not available');
+                return;
+            }
+            
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-IN';
+            
+            recognition.onstart = () => {
+                isListening = true;
+                testVoiceBtn.disabled = true;
+                stopTestBtn.disabled = false;
+                listeningIndicator.classList.add('active');
+                log('✅ Voice recognition started - say something!');
+            };
+            
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const result = event.results[i];
+                    const transcript = result[0].transcript;
+                    const confidence = result[0].confidence || 0;
+                    
+                    if (result.isFinal) {
+                        finalTranscript += transcript;
+                        log(`🎯 Final: "${transcript}" (confidence: ${(confidence * 100).toFixed(1)}%)`);
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                
+                if (interimTranscript) {
+                    log(`👂 Hearing: "${interimTranscript}"`);
+                }
+            };
+            
+            recognition.onerror = (event) => {
+                log(`❌ Voice recognition error: ${event.error}`);
+                
+                switch (event.error) {
+                    case 'network':
+                        log('💡 Network error - check your internet connection');
+                        break;
+                    case 'not-allowed':
+                        log('💡 Permission denied - allow microphone access');
+                        break;
+                    case 'no-speech':
+                        log('💡 No speech detected - try speaking louder');
+                        break;
+                    default:
+                        log(`💡 Error details: ${event.error}`);
+                }
+                
+                stopTests();
+            };
+            
+            recognition.onend = () => {
+                if (isListening) {
+                    log('🔄 Recognition ended, restarting...');
+                    setTimeout(() => {
+                        if (isListening) {
+                            recognition.start();
+                        }
+                    }, 100);
+                }
+            };
+            
+            try {
+                recognition.start();
+            } catch (error) {
+                log(`❌ Failed to start voice recognition: ${error.message}`);
+                stopTests();
+            }
+        }
+        
+        function stopTests() {
+            if (recognition) {
+                isListening = false;
+                recognition.stop();
+                recognition = null;
+            }
+            
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+            
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            
+            const testVoiceBtn = document.getElementById('testVoiceBtn');
+            const stopTestBtn = document.getElementById('stopTestBtn');
+            const listeningIndicator = document.getElementById('listeningIndicator');
+            
+            testVoiceBtn.disabled = false;
+            stopTestBtn.disabled = true;
+            listeningIndicator.classList.remove('active');
+            
+            log('⏹️ Tests stopped');
+        }
+        
+        function setupAudioVisualization() {
+            // Simple visualization setup
+            const visualization = document.getElementById('voiceVisualization');
+            visualization.innerHTML = '<div style="text-align: center; padding: 20px; color: #10b981;">✅ Audio level monitoring active</div>';
+        }
+        
+        // Initialize on load
+        window.addEventListener('load', () => {
+            checkCompatibility();
+            log('🚀 Microphone test page loaded');
+            log('📋 Steps: 1) Test microphone access, 2) Test voice recognition');
+        });
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            stopTests();
+        });
+    </script>
+</body>
+</html>

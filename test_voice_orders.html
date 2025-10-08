@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Order Testing - Vriddhi POS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .order-result {
+            background: #e8f5e8;
+            border: 1px solid #d4edda;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .voice-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        .listening {
+            background: #dc3545 !important;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-microphone"></i> Voice Order Testing</h1>
+        <p>Test voice recognition and order processing functionality</p>
+        
+        <div class="test-section">
+            <h3>🎤 Live Voice Recognition Test</h3>
+            <button onclick="startLiveVoiceTest()" id="liveTestBtn">
+                <i class="fas fa-microphone"></i> Start Voice Recognition
+            </button>
+            <button onclick="stopLiveVoiceTest()" id="stopTestBtn" style="background: #dc3545; display: none;">
+                <i class="fas fa-stop"></i> Stop Listening
+            </button>
+            <div id="liveResult"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>✏️ Manual Text Order Testing</h3>
+            <input type="text" id="manualInput" class="voice-input" placeholder="Type an order like: two chai one coffee" value="two chai">
+            <br>
+            <button onclick="testManualOrder()">
+                <i class="fas fa-edit"></i> Test This Order
+            </button>
+            <button onclick="runAllTests()">
+                <i class="fas fa-play"></i> Run All Tests
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📋 Quick Test Orders</h3>
+            <h4>Basic Orders:</h4>
+            <button onclick="testOrder('chai')">chai</button>
+            <button onclick="testOrder('coffee')">coffee</button>
+            <button onclick="testOrder('maggie')">maggie</button>
+            
+            <h4>English Numbers:</h4>
+            <button onclick="testOrder('one chai')">one chai</button>
+            <button onclick="testOrder('two chai')">two chai</button>
+            <button onclick="testOrder('three coffee')">three coffee</button>
+            
+            <h4>Hinglish Numbers (ek, do, teen):</h4>
+            <button onclick="testOrder('ek chai')">ek chai</button>
+            <button onclick="testOrder('do chai')">do chai</button>
+            <button onclick="testOrder('teen chai')">teen chai</button>
+            <button onclick="testOrder('char coffee')">char coffee</button>
+            <button onclick="testOrder('paanch maggie')">paanch maggie</button>
+            
+            <h4>Mixed Orders:</h4>
+            <button onclick="testOrder('two chai one coffee')">two chai one coffee</button>
+            <button onclick="testOrder('do chai aur ek coffee')">do chai aur ek coffee</button>
+            <button onclick="testOrder('teen maggie aur do chai')">teen maggie aur do chai</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🛒 Current Order Results</h3>
+            <div id="orderResults">No orders processed yet.</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Debug Log</h3>
+            <div id="debugLog" class="log">Voice order testing initialized...\n</div>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+    </div>
+
+    <!-- Include necessary scripts -->
+    <script src="js/menu-data.js"></script>
+    <script src="js/enhanced-voice-recognition.js"></script>
+
+    <script>
+        let voiceRecognition = null;
+        let isListening = false;
+        let testResults = [];
+
+        function log(message) {
+            const logDiv = document.getElementById('debugLog');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function clearLog() {
+            document.getElementById('debugLog').textContent = 'Log cleared...\n';
+        }
+
+        function updateOrderResults(items) {
+            const resultsDiv = document.getElementById('orderResults');
+            
+            if (!items || items.length === 0) {
+                resultsDiv.innerHTML = '<p>No items found in order.</p>';
+                return;
+            }
+            
+            let html = '<h4>Order Items:</h4><ul>';
+            let total = 0;
+            
+            items.forEach(item => {
+                html += `<li>${item.quantity}x ${item.name} - ₹${item.price} each = ₹${item.total}</li>`;
+                total += item.total;
+            });
+            
+            html += `</ul><p><strong>Total: ₹${total}</strong></p>`;
+            resultsDiv.innerHTML = html;
+            
+            log(`✅ Order processed: ${items.length} items, Total: ₹${total}`);
+        }
+
+        function testOrder(orderText) {
+            log(`\n🧪 Testing order: "${orderText}"`);
+            
+            if (window.enhancedVoiceRecognition) {
+                // Test the parsing directly
+                window.enhancedVoiceRecognition.parseEnhancedVoiceCommand(orderText)
+                    .then(items => {
+                        updateOrderResults(items);
+                        if (items.length === 0) {
+                            log(`❌ No items found for: "${orderText}"`);
+                        }
+                    })
+                    .catch(error => {
+                        log(`💥 Error processing "${orderText}": ${error.message}`);
+                    });
+            } else {
+                log('❌ Enhanced voice recognition not available');
+                // Try manual parsing
+                testManualParsing(orderText);
+            }
+        }
+
+        function testManualParsing(orderText) {
+            log(`🔧 Manual parsing test for: "${orderText}"`);
+            
+            // Simple manual parsing test
+            const words = orderText.toLowerCase().split(' ');
+            const foundItems = [];
+            
+            let quantity = 1;
+            let itemName = '';
+            
+            for (let word of words) {
+                if (WORD_TO_NUMBER[word]) {
+                    quantity = WORD_TO_NUMBER[word];
+                    log(`🔢 Found quantity: ${word} = ${quantity}`);
+                } else if (word.match(/^\d+$/)) {
+                    quantity = parseInt(word);
+                    log(`🔢 Found number: ${word} = ${quantity}`);
+                } else {
+                    itemName += (itemName ? ' ' : '') + word;
+                }
+            }
+            
+            log(`🔍 Looking for item: "${itemName}"`);
+            
+            // Check if item exists in PRODUCT_ALIASES
+            if (PRODUCT_ALIASES[itemName]) {
+                const code = PRODUCT_ALIASES[itemName];
+                const menuItem = MENU_DATA[code];
+                if (menuItem) {
+                    const item = {
+                        code: code,
+                        name: menuItem.name,
+                        quantity: quantity,
+                        price: menuItem.price,
+                        total: quantity * menuItem.price
+                    };
+                    foundItems.push(item);
+                    log(`✅ Found: ${quantity}x ${menuItem.name}`);
+                }
+            } else {
+                log(`❌ Item not found: "${itemName}"`);
+            }
+            
+            updateOrderResults(foundItems);
+        }
+
+        function testManualOrder() {
+            const input = document.getElementById('manualInput');
+            const orderText = input.value.trim();
+            
+            if (orderText) {
+                testOrder(orderText);
+            } else {
+                log('⚠️ Please enter an order to test');
+            }
+        }
+
+        function runAllTests() {
+            const testOrders = [
+                'chai',
+                'two chai', 
+                'coffee',
+                'one coffee',
+                'do chai',
+                'teen maggie',
+                'two chai one coffee',
+                'do chai aur ek coffee'
+            ];
+            
+            log('\n🚀 Running all voice order tests...');
+            
+            testOrders.forEach((order, index) => {
+                setTimeout(() => {
+                    testOrder(order);
+                }, index * 1000);
+            });
+        }
+
+        function startLiveVoiceTest() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                log('❌ Voice recognition not supported in this browser');
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                log('❌ Speech Recognition API not available');
+                return;
+            }
+
+            voiceRecognition = new SpeechRecognition();
+            voiceRecognition.continuous = false;
+            voiceRecognition.interimResults = true;
+            voiceRecognition.lang = 'en-IN';
+
+            voiceRecognition.onstart = () => {
+                isListening = true;
+                document.getElementById('liveTestBtn').style.display = 'none';
+                document.getElementById('stopTestBtn').style.display = 'inline-block';
+                document.getElementById('liveTestBtn').classList.add('listening');
+                log('🎤 Voice recognition started - speak an order');
+            };
+
+            voiceRecognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                
+                if (transcript.trim()) {
+                    log(`👂 Heard: "${transcript}"`);
+                    document.getElementById('liveResult').innerHTML = 
+                        `<div class="order-result">Heard: "${transcript}"</div>`;
+                    
+                    if (event.results[event.results.length - 1].isFinal) {
+                        testOrder(transcript);
+                    }
+                }
+            };
+
+            voiceRecognition.onerror = (event) => {
+                log(`❌ Voice recognition error: ${event.error}`);
+                stopLiveVoiceTest();
+            };
+
+            voiceRecognition.onend = () => {
+                log('⏹️ Voice recognition ended');
+                stopLiveVoiceTest();
+            };
+
+            try {
+                voiceRecognition.start();
+            } catch (error) {
+                log(`💥 Failed to start voice recognition: ${error.message}`);
+                stopLiveVoiceTest();
+            }
+        }
+
+        function stopLiveVoiceTest() {
+            if (voiceRecognition) {
+                voiceRecognition.stop();
+                voiceRecognition = null;
+            }
+            
+            isListening = false;
+            document.getElementById('liveTestBtn').style.display = 'inline-block';
+            document.getElementById('stopTestBtn').style.display = 'none';
+            document.getElementById('liveTestBtn').classList.remove('listening');
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            log('🚀 Voice order testing page loaded');
+            log('📋 Available menu items: ' + Object.keys(MENU_DATA).length);
+            log('📋 Available aliases: ' + Object.keys(PRODUCT_ALIASES).length);
+            
+            // Test if enhanced voice recognition loads
+            setTimeout(() => {
+                if (window.enhancedVoiceRecognition) {
+                    log('✅ Enhanced voice recognition available');
+                } else {
+                    log('⚠️ Enhanced voice recognition not loaded - using manual parsing');
+                }
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

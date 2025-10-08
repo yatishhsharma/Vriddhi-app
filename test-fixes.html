@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System Test - All Fixes</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .test-title { color: #2563eb; font-weight: bold; margin-bottom: 10px; }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .info { color: #6b7280; }
+        button { padding: 8px 16px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-error { background: #ef4444; color: white; }
+        .btn-info { background: #2563eb; color: white; }
+        #status { margin-top: 20px; padding: 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🏪 POS System - Fix Verification</h1>
+    
+    <div class="test-section">
+        <div class="test-title">✅ 1. Language Toggle Removed from Header</div>
+        <div class="success">Fixed: Language toggle button removed from header, only available in Settings page</div>
+    </div>
+    
+    <div class="test-section">
+        <div class="test-title">🎨 2. Dark Theme Testing</div>
+        <button class="btn-info" onclick="testDarkTheme()">Test Dark Theme Toggle</button>
+        <button class="btn-success" onclick="testLightTheme()">Test Light Theme</button>
+        <div id="themeStatus" class="info">Click buttons above to test theme switching</div>
+    </div>
+    
+    <div class="test-section">
+        <div class="test-title">🎤 3. Voice Recognition Testing</div>
+        <button class="btn-success" onclick="testVoiceRecognition()">Test Voice Recognition</button>
+        <button class="btn-error" onclick="stopVoiceTest()">Stop Voice Test</button>
+        <div id="voiceStatus" class="info">Click "Test Voice Recognition" and say "HI POS" to test</div>
+    </div>
+    
+    <div class="test-section">
+        <div class="test-title">📱 4. Browser Compatibility</div>
+        <div id="browserInfo"></div>
+        <div id="compatibilityStatus"></div>
+    </div>
+    
+    <div class="test-section">
+        <div class="test-title">🔧 5. System Integration</div>
+        <button class="btn-info" onclick="testSystemIntegration()">Test All Systems</button>
+        <div id="integrationStatus" class="info">Click to test if all systems are properly loaded</div>
+    </div>
+    
+    <div id="status"></div>
+    
+    <script>
+        // Initialize test environment
+        let voiceTestSystem = null;
+        
+        function showStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            const colors = {
+                success: '#d1fae5',
+                error: '#fee2e2', 
+                info: '#dbeafe'
+            };
+            status.style.background = colors[type] || colors.info;
+            status.style.color = type === 'error' ? '#dc2626' : '#374151';
+            status.textContent = message;
+        }
+        
+        function testDarkTheme() {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.body.style.background = '#111111';
+            document.body.style.color = '#ffffff';
+            document.getElementById('themeStatus').textContent = '🌙 Dark theme activated!';
+            document.getElementById('themeStatus').className = 'success';
+            showStatus('Dark theme applied successfully!', 'success');
+        }
+        
+        function testLightTheme() {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.body.style.background = '#ffffff';
+            document.body.style.color = '#111827';
+            document.getElementById('themeStatus').textContent = '☀️ Light theme activated!';
+            document.getElementById('themeStatus').className = 'success';
+            showStatus('Light theme applied successfully!', 'success');
+        }
+        
+        function testVoiceRecognition() {
+            const voiceStatus = document.getElementById('voiceStatus');
+            
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                voiceStatus.textContent = '❌ Voice recognition not supported in this browser';
+                voiceStatus.className = 'error';
+                showStatus('Voice recognition not supported. Please use Chrome, Edge, or Safari.', 'error');
+                return;
+            }
+            
+            try {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                voiceTestSystem = new SpeechRecognition();
+                
+                voiceTestSystem.continuous = true;
+                voiceTestSystem.interimResults = true;
+                voiceTestSystem.lang = 'hi-IN';
+                
+                voiceTestSystem.onstart = () => {
+                    voiceStatus.textContent = '🎤 Listening... Say "HI POS" to test activation';
+                    voiceStatus.className = 'success';
+                    showStatus('Voice recognition started! Say "HI POS" to test.', 'success');
+                };
+                
+                voiceTestSystem.onresult = (event) => {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    
+                    voiceStatus.textContent = `🗣️ Heard: "${transcript}"`;
+                    
+                    if (transcript.toLowerCase().includes('hi pos') || transcript.toLowerCase().includes('hai pos')) {
+                        voiceStatus.textContent = '✅ Activation keyword detected! Voice system working!';
+                        voiceStatus.className = 'success';
+                        showStatus('Voice recognition working perfectly! Activation detected.', 'success');
+                        setTimeout(() => stopVoiceTest(), 2000);
+                    }
+                };
+                
+                voiceTestSystem.onerror = (event) => {
+                    voiceStatus.textContent = `❌ Voice error: ${event.error}`;
+                    voiceStatus.className = 'error';
+                    showStatus(`Voice recognition error: ${event.error}`, 'error');
+                };
+                
+                voiceTestSystem.onend = () => {
+                    if (voiceStatus.textContent.includes('working')) return;
+                    voiceStatus.textContent = '🔇 Voice recognition stopped';
+                    voiceStatus.className = 'info';
+                };
+                
+                voiceTestSystem.start();
+                
+            } catch (error) {
+                voiceStatus.textContent = '❌ Failed to start voice recognition';
+                voiceStatus.className = 'error';
+                showStatus('Error starting voice recognition: ' + error.message, 'error');
+            }
+        }
+        
+        function stopVoiceTest() {
+            if (voiceTestSystem) {
+                voiceTestSystem.stop();
+                voiceTestSystem = null;
+            }
+            document.getElementById('voiceStatus').textContent = '🔇 Voice test stopped';
+            document.getElementById('voiceStatus').className = 'info';
+            showStatus('Voice recognition test stopped.', 'info');
+        }
+        
+        function testSystemIntegration() {
+            const integrationStatus = document.getElementById('integrationStatus');
+            let results = [];
+            
+            // Check for required systems
+            const systems = {
+                'Settings Manager': window.settingsManager,
+                'Payment System': window.paymentSystem,
+                'Balance Manager': window.balanceManager,
+                'Recent Bills System': window.recentBillsSystem,
+                'Voice System': window.voiceSystem,
+                'Menu Data': window.MENU_DATA
+            };
+            
+            Object.entries(systems).forEach(([name, system]) => {
+                if (system) {
+                    results.push(`✅ ${name}: Available`);
+                } else {
+                    results.push(`❌ ${name}: Not loaded`);
+                }
+            });
+            
+            integrationStatus.innerHTML = results.join('<br>');
+            
+            const allLoaded = Object.values(systems).every(s => s);
+            if (allLoaded) {
+                integrationStatus.className = 'success';
+                showStatus('All systems integrated successfully!', 'success');
+            } else {
+                integrationStatus.className = 'error';
+                showStatus('Some systems are not properly loaded.', 'error');
+            }
+        }
+        
+        // Initialize browser info
+        function initBrowserInfo() {
+            const browserInfo = document.getElementById('browserInfo');
+            const compatibilityStatus = document.getElementById('compatibilityStatus');
+            
+            const userAgent = navigator.userAgent;
+            let browser = 'Unknown';
+            
+            if (userAgent.includes('Chrome')) browser = 'Chrome';
+            else if (userAgent.includes('Firefox')) browser = 'Firefox';
+            else if (userAgent.includes('Safari')) browser = 'Safari';
+            else if (userAgent.includes('Edge')) browser = 'Edge';
+            
+            browserInfo.innerHTML = `
+                <strong>Browser:</strong> ${browser}<br>
+                <strong>User Agent:</strong> ${userAgent}<br>
+                <strong>Language:</strong> ${navigator.language}
+            `;
+            
+            // Check compatibility
+            const features = {
+                'Speech Recognition': ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window),
+                'Local Storage': 'localStorage' in window,
+                'Audio Context': 'AudioContext' in window || 'webkitAudioContext' in window,
+                'Media Devices': 'mediaDevices' in navigator,
+                'Service Worker': 'serviceWorker' in navigator
+            };
+            
+            const compatible = Object.entries(features).map(([feature, supported]) => 
+                `${supported ? '✅' : '❌'} ${feature}`
+            ).join('<br>');
+            
+            compatibilityStatus.innerHTML = compatible;
+            
+            const allSupported = Object.values(features).every(f => f);
+            compatibilityStatus.className = allSupported ? 'success' : 'error';
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initBrowserInfo();
+            showStatus('Test environment loaded. Click buttons above to test functionality.', 'info');
+        });
+    </script>
+</body>
+</html>

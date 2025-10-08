@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS App Test</title>
+</head>
+<body>
+    <div id="test-output">
+        <h2>POS App Loading Test</h2>
+        <div id="test-results"></div>
+        <button onclick="runTests()">Run Tests</button>
+    </div>
+
+    <script src="js/menu-data.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        function runTests() {
+            const results = document.getElementById('test-results');
+            results.innerHTML = '';
+            
+            // Test 1: MENU_DATA loaded
+            let test1 = typeof MENU_DATA !== 'undefined';
+            results.innerHTML += `<p>✓ MENU_DATA loaded: ${test1 ? '✅' : '❌'}</p>`;
+            
+            // Test 2: POSApp class available
+            let test2 = typeof POSApp !== 'undefined';
+            results.innerHTML += `<p>✓ POSApp class available: ${test2 ? '✅' : '❌'}</p>`;
+            
+            // Test 3: Try creating POSApp instance
+            let test3 = false;
+            try {
+                const testApp = new POSApp();
+                test3 = true;
+                results.innerHTML += `<p>✓ POSApp instance creation: ✅</p>`;
+            } catch (error) {
+                results.innerHTML += `<p>✓ POSApp instance creation: ❌ (${error.message})</p>`;
+            }
+            
+            // Test 4: Check if MENU_DATA has food items
+            let test4 = false;
+            if (typeof MENU_DATA !== 'undefined') {
+                const foodItems = Object.values(MENU_DATA).filter(item => item.category === 'food');
+                test4 = foodItems.length > 0;
+                results.innerHTML += `<p>✓ Food items available: ${test4 ? '✅' : '❌'} (${foodItems.length} items)</p>`;
+            } else {
+                results.innerHTML += `<p>✓ Food items available: ❌ (MENU_DATA not loaded)</p>`;
+            }
+            
+            const allPassed = test1 && test2 && test3 && test4;
+            results.innerHTML += `<h3 style="color: ${allPassed ? 'green' : 'red'}">Overall Status: ${allPassed ? '✅ PASS' : '❌ FAIL'}</h3>`;
+        }
+        
+        // Auto-run tests when page loads
+        window.addEventListener('load', () => {
+            setTimeout(runTests, 1000);
+        });
+    </script>
+</body>
+</html>

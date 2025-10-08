@@ -1,0 +1,808 @@
+/* Settings Panel and Dark Theme CSS */
+
+/* Settings Panel Styling */
+.settings-panel {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.settings-section {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+}
+
+.section-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-header i {
+    font-size: 20px;
+}
+
+.section-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.setting-item {
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.setting-item:last-child {
+    border-bottom: none;
+}
+
+.setting-label {
+    flex: 1;
+}
+
+.setting-label span {
+    display: block;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.setting-label small {
+    color: #666;
+    font-size: 13px;
+}
+
+.setting-control {
+    flex-shrink: 0;
+}
+
+/* Form Elements */
+.form-input {
+    width: 200px;
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    outline: none;
+}
+
+.form-select {
+    width: 200px;
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    outline: none;
+}
+
+/* Toggle Switch */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.3s;
+    border-radius: 24px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+input:checked + .toggle-slider {
+    background-color: #667eea;
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+}
+
+/* Settings Actions */
+.settings-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    margin-top: 24px;
+}
+
+.settings-actions .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings-actions .btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.settings-actions .btn-success:hover {
+    background: #218838;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.settings-actions .btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.settings-actions .btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+}
+
+.settings-actions .btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.settings-actions .btn-danger:hover {
+    background: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+/* Responsive Settings */
+@media (max-width: 768px) {
+    .setting-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .form-input, .form-select {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .settings-actions {
+        flex-direction: column;
+    }
+    
+    .settings-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Dark Theme Styles */
+body.dark-theme {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+/* Dark Theme - Sidebar */
+body.dark-theme .sidebar {
+    background: #111111;
+    border-right-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .sidebar .nav-item {
+    color: #ffffff;
+    border-color: #333;
+}
+
+body.dark-theme .sidebar .nav-item:hover {
+    background: #222222;
+    color: #ffffff;
+}
+
+body.dark-theme .sidebar .nav-item.active {
+    background: #667eea;
+    color: #ffffff;
+}
+
+body.dark-theme .sidebar h3 {
+    color: #cccccc;
+}
+
+/* Dark Theme - Header */
+body.dark-theme .header {
+    background: #111111;
+    border-bottom-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .header-title {
+    color: #ffffff;
+}
+
+body.dark-theme .logo h1 {
+    color: #ffffff;
+}
+
+body.dark-theme .logo p {
+    color: #cccccc;
+}
+
+body.dark-theme .header-controls input,
+body.dark-theme .search-box input {
+    background: #222222;
+    border-color: #444;
+    color: #ffffff;
+}
+
+body.dark-theme .header-controls input::placeholder,
+body.dark-theme .search-box input::placeholder {
+    color: #888;
+}
+
+body.dark-theme .user-info .time,
+body.dark-theme .user-info .date {
+    color: #ffffff;
+}
+
+/* Dark Theme - Main Content */
+body.dark-theme .main-content {
+    background: #000000;
+    color: #ffffff;
+}
+
+body.dark-theme .page {
+    background: #000000;
+    color: #ffffff;
+}
+
+body.dark-theme .page-header h2 {
+    color: #ffffff;
+}
+
+body.dark-theme .page-header p {
+    color: #cccccc;
+}
+
+/* Dark Theme - Cards */
+body.dark-theme .card, 
+body.dark-theme .stat-card,
+body.dark-theme .menu-item,
+body.dark-theme .customer-item,
+body.dark-theme .order-item,
+body.dark-theme .dashboard-grid .card {
+    background: #111111;
+    border-color: #333;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+}
+
+body.dark-theme .card-header {
+    background: #222222;
+    border-bottom-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .card h3,
+body.dark-theme .card h4,
+body.dark-theme .card h5 {
+    color: #ffffff;
+}
+
+body.dark-theme .card p {
+    color: #cccccc;
+}
+
+/* Dark Theme - Buttons */
+body.dark-theme .btn,
+body.dark-theme button {
+    color: #ffffff;
+}
+
+body.dark-theme .btn-primary {
+    background: #667eea;
+    border-color: #667eea;
+    color: #ffffff;
+}
+
+body.dark-theme .btn-secondary {
+    background: #222222;
+    border-color: #444;
+    color: #ffffff;
+}
+
+body.dark-theme .btn-secondary:hover {
+    background: #333333;
+    border-color: #555;
+    color: #ffffff;
+}
+
+body.dark-theme .btn-outline-primary {
+    border-color: #667eea;
+    color: #667eea;
+    background: transparent;
+}
+
+body.dark-theme .btn-outline-primary:hover {
+    background: #667eea;
+    color: #ffffff;
+}
+
+body.dark-theme .btn-success {
+    background: #28a745;
+    border-color: #28a745;
+    color: #ffffff;
+}
+
+body.dark-theme .btn-danger {
+    background: #dc3545;
+    border-color: #dc3545;
+    color: #ffffff;
+}
+
+body.dark-theme .btn-warning {
+    background: #ffc107;
+    border-color: #ffc107;
+    color: #000000;
+}
+
+/* Voice and Header Buttons */
+body.dark-theme .voice-btn,
+body.dark-theme .theme-toggle-btn,
+body.dark-theme .language-toggle-btn {
+    background: #222222;
+    color: #ffffff;
+    border: 1px solid #444;
+}
+
+body.dark-theme .voice-btn:hover,
+body.dark-theme .theme-toggle-btn:hover,
+body.dark-theme .language-toggle-btn:hover {
+    background: #333333;
+    color: #ffffff;
+}
+
+/* Dark Theme - Tables */
+body.dark-theme table {
+    background: #111111;
+    color: #ffffff;
+    border-color: #333;
+}
+
+body.dark-theme thead th {
+    background: #222222;
+    border-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme tbody td {
+    border-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme tbody tr:hover {
+    background: #222222;
+}
+
+body.dark-theme tbody tr {
+    background: #111111;
+}
+
+/* Dark Theme - Forms */
+body.dark-theme input,
+body.dark-theme select,
+body.dark-theme textarea {
+    background: #111111;
+    border-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme input::placeholder,
+body.dark-theme textarea::placeholder {
+    color: #888;
+}
+
+body.dark-theme input:focus,
+body.dark-theme select:focus,
+body.dark-theme textarea:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+    background: #111111;
+    color: #ffffff;
+}
+
+body.dark-theme label {
+    color: #ffffff;
+}
+
+body.dark-theme .form-group label {
+    color: #ffffff;
+}
+
+/* Dark Theme - Settings Panel */
+body.dark-theme .settings-section {
+    background: #111111;
+    border-color: #333;
+}
+
+body.dark-theme .setting-item {
+    border-bottom-color: #333;
+}
+
+body.dark-theme .setting-label span {
+    color: #ffffff;
+}
+
+body.dark-theme .setting-label small {
+    color: #cccccc;
+}
+
+body.dark-theme .form-input,
+body.dark-theme .form-select {
+    background: #000000;
+    border-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .form-input:focus,
+body.dark-theme .form-select:focus {
+    background: #000000;
+    border-color: #667eea;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+}
+
+body.dark-theme .settings-actions {
+    background: #111111;
+}
+
+/* Dark Theme - Modal */
+body.dark-theme .modal {
+    background: rgba(0, 0, 0, 0.9);
+}
+
+body.dark-theme .modal-content {
+    background: #111111;
+    color: #ffffff;
+    border: 1px solid #333;
+}
+
+body.dark-theme .modal-header {
+    border-bottom-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .modal-header h3 {
+    color: #ffffff;
+}
+
+body.dark-theme .modal-footer {
+    border-top-color: #333;
+}
+
+body.dark-theme .modal-close {
+    color: #ffffff;
+}
+
+body.dark-theme .modal-close:hover {
+    color: #cccccc;
+}
+
+/* Dark Theme - Notifications */
+body.dark-theme .notification {
+    background: #111111;
+    color: #ffffff;
+    border: 1px solid #333;
+    border-left-color: #667eea;
+}
+
+body.dark-theme .notification.success {
+    border-left-color: #28a745;
+}
+
+body.dark-theme .notification.error {
+    border-left-color: #dc3545;
+}
+
+body.dark-theme .notification.warning {
+    border-left-color: #ffc107;
+}
+
+/* Dark Theme - Dashboard Stats */
+body.dark-theme .stat-card {
+    background: linear-gradient(135deg, #111111 0%, #222222 100%);
+    border: 1px solid #333;
+}
+
+body.dark-theme .stat-value {
+    color: #ffffff;
+}
+
+body.dark-theme .stat-label {
+    color: #cccccc;
+}
+
+body.dark-theme .stat-icon {
+    color: #ffffff;
+}
+
+/* Dark Theme - Menu Grid */
+body.dark-theme .menu-grid .menu-item {
+    background: #111111;
+    border-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .menu-grid .menu-item:hover {
+    background: #222222;
+    border-color: #667eea;
+    color: #ffffff;
+}
+
+body.dark-theme .menu-item h4 {
+    color: #ffffff;
+}
+
+body.dark-theme .menu-item .item-price {
+    color: #ffffff;
+}
+
+body.dark-theme .menu-item .item-category {
+    color: #cccccc;
+}
+
+body.dark-theme .menu-item .item-code {
+    color: #cccccc;
+}
+
+/* Dark Theme - Voice Order */
+body.dark-theme .voice-controls {
+    background: #111111;
+    border-color: #333;
+}
+
+body.dark-theme .voice-status {
+    color: #ffffff;
+}
+
+body.dark-theme .voice-btn.active {
+    background: #dc3545;
+    color: #ffffff;
+}
+
+body.dark-theme .voice-indicator {
+    color: #ffffff;
+}
+
+/* Dark Theme - Order Summary */
+body.dark-theme .order-summary {
+    background: #111111;
+    border-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .order-item {
+    border-bottom-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .order-total {
+    background: #222222;
+    color: #ffffff;
+}
+
+body.dark-theme .order-item .item-name {
+    color: #ffffff;
+}
+
+body.dark-theme .order-item .item-price {
+    color: #ffffff;
+}
+
+/* Dark Theme - Search Results */
+body.dark-theme .search-result-item {
+    background: #111111;
+    border-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .search-result-item:hover {
+    background: #222222;
+}
+
+body.dark-theme .result-title {
+    color: #ffffff;
+}
+
+body.dark-theme .result-subtitle {
+    color: #cccccc;
+}
+
+body.dark-theme .result-content {
+    color: #ffffff;
+}
+
+body.dark-theme .result-details {
+    color: #cccccc;
+}
+
+/* Dark Theme - Export Data */
+body.dark-theme .export-card {
+    background: #111111;
+    border-color: #333;
+    color: #ffffff;
+}
+
+body.dark-theme .export-card:hover {
+    border-color: #667eea;
+    background: #222222;
+}
+
+body.dark-theme .export-card h4 {
+    color: #ffffff;
+}
+
+body.dark-theme .export-card p {
+    color: #cccccc;
+}
+
+body.dark-theme .export-btn {
+    background: #222222;
+    color: #ffffff;
+    border-color: #333;
+}
+
+body.dark-theme .export-btn:hover {
+    background: #333333;
+    border-color: #667eea;
+    color: #ffffff;
+}
+
+/* Dark Theme - Analytics Charts */
+body.dark-theme .chart-container {
+    background: #111111;
+    border-color: #333;
+    color: #ffffff;
+}
+
+/* Additional Dark Theme Elements */
+body.dark-theme .welcome-message {
+    background: #111111;
+    color: #ffffff;
+}
+
+body.dark-theme .welcome-message h3 {
+    color: #ffffff;
+}
+
+body.dark-theme .welcome-message p {
+    color: #cccccc;
+}
+
+body.dark-theme .no-results {
+    color: #ffffff;
+}
+
+body.dark-theme .no-results h3 {
+    color: #ffffff;
+}
+
+body.dark-theme .no-results p {
+    color: #cccccc;
+}
+
+body.dark-theme .loading-spinner {
+    border-color: #333 #333 #667eea #333;
+}
+
+body.dark-theme .customer-item h4,
+body.dark-theme .order-item h4 {
+    color: #ffffff;
+}
+
+body.dark-theme .customer-item p,
+body.dark-theme .order-item p {
+    color: #cccccc;
+}
+
+/* Smooth transitions for theme changes */
+body, .sidebar, .header, .main-content, .card, .btn, input, select, textarea {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Theme Toggle Animation */
+.theme-toggle-btn {
+    position: fixed;
+    top: 20px;
+    right: 80px;
+    z-index: 1000;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.theme-toggle-btn:hover {
+    background: #5a6fd8;
+    transform: scale(1.1);
+}
+
+/* Language Toggle Button */
+.language-toggle-btn {
+    position: fixed;
+    top: 20px;
+    right: 140px;
+    z-index: 1000;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.language-toggle-btn:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}

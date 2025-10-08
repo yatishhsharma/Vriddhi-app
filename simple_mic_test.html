@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Microphone Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        .error {
+            color: red;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            color: green;
+            background: #e8f5e8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .log {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .status {
+            font-weight: bold;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Simple Microphone Test</h1>
+        <p>Let's test your microphone step by step to find the exact issue.</p>
+        
+        <div class="status" id="status">Ready to test...</div>
+        
+        <div>
+            <button onclick="testMicrophoneAccess()" id="testMicBtn">Test Microphone Access</button>
+            <button onclick="testSpeechRecognition()" id="testSpeechBtn" disabled>Test Speech Recognition</button>
+            <button onclick="stopAll()" id="stopBtn" style="background: #f44336;" disabled>Stop Tests</button>
+        </div>
+        
+        <div class="log" id="log"></div>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let mediaStream = null;
+        let recognition = null;
+        let isListening = false;
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'red' : type === 'success' ? 'green' : 'black';
+            logDiv.innerHTML += `<div style="color: ${color}">[${time}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            const colors = { info: 'blue', success: 'green', error: 'red' };
+            status.style.color = colors[type];
+            status.textContent = message;
+        }
+
+        async function testMicrophoneAccess() {
+            log('🔍 Starting microphone access test...');
+            updateStatus('Testing microphone access...', 'info');
+            
+            const testMicBtn = document.getElementById('testMicBtn');
+            testMicBtn.disabled = true;
+
+            try {
+                log('📋 Browser info: ' + navigator.userAgent);
+                log('🌐 Protocol: ' + window.location.protocol);
+                log('🏠 Host: ' + window.location.host);
+                
+                // Check if running on localhost or HTTPS
+                if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                    throw new Error('Microphone access requires HTTPS or localhost');
+                }
+
+                // Check if getUserMedia is available
+                if (!navigator.mediaDevices) {
+                    throw new Error('navigator.mediaDevices not available');
+                }
+
+                if (!navigator.mediaDevices.getUserMedia) {
+                    throw new Error('getUserMedia not supported');
+                }
+
+                log('✅ getUserMedia API is available');
+
+                // Request microphone access with minimal constraints
+                log('🎤 Requesting microphone access...');
+                
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: true
+                });
+
+                log('✅ Microphone access granted!', 'success');
+                updateStatus('Microphone access successful!', 'success');
+                
+                // Enable speech test button
+                document.getElementById('testSpeechBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = false;
+                
+                // Show stream info
+                const audioTracks = mediaStream.getAudioTracks();
+                if (audioTracks.length > 0) {
+                    log(`🎵 Audio track: ${audioTracks[0].label}`);
+                    log(`⚙️ Audio settings: ${JSON.stringify(audioTracks[0].getSettings())}`);
+                }
+
+            } catch (error) {
+                log(`❌ Microphone access failed: ${error.name} - ${error.message}`, 'error');
+                updateStatus('Microphone access failed', 'error');
+                
+                const results = document.getElementById('results');
+                let solution = '';
+                
+                switch (error.name) {
+                    case 'NotAllowedError':
+                        solution = `
+                            <div class="error">
+                                <h3>❌ Permission Denied</h3>
+                                <p><strong>Solution:</strong></p>
+                                <ol>
+                                    <li>Look for a 🎤 or 🔒 icon in your browser's address bar</li>
+                                    <li>Click it and select "Allow" for microphone</li>
+                                    <li>If no icon, go to browser settings and allow microphone for this site</li>
+                                    <li>Refresh the page and try again</li>
+                                </ol>
+                                <p><strong>Chrome:</strong> chrome://settings/content/microphone</p>
+                                <p><strong>Edge:</strong> edge://settings/content/microphone</p>
+                            </div>
+                        `;
+                        break;
+                    case 'NotFoundError':
+                        solution = `
+                            <div class="error">
+                                <h3>❌ No Microphone Found</h3>
+                                <p><strong>Solution:</strong></p>
+                                <ol>
+                                    <li>Connect a microphone to your computer</li>
+                                    <li>Check Windows sound settings</li>
+                                    <li>Make sure microphone is set as default recording device</li>
+                                    <li>Test microphone in Windows Sound settings first</li>
+                                </ol>
+                            </div>
+                        `;
+                        break;
+                    case 'NotReadableError':
+                        solution = `
+                            <div class="error">
+                                <h3>❌ Microphone Hardware Issue</h3>
+                                <p><strong>Solution:</strong></p>
+                                <ol>
+                                    <li>Close other applications using the microphone</li>
+                                    <li>Restart your browser</li>
+                                    <li>Check if microphone is being used by another app</li>
+                                    <li>Try a different microphone</li>
+                                </ol>
+                            </div>
+                        `;
+                        break;
+                    default:
+                        solution = `
+                            <div class="error">
+                                <h3>❌ Unknown Error</h3>
+                                <p><strong>Error:</strong> ${error.message}</p>
+                                <p><strong>Try:</strong></p>
+                                <ol>
+                                    <li>Refresh the page</li>
+                                    <li>Try a different browser (Chrome recommended)</li>
+                                    <li>Check if you're on HTTPS or localhost</li>
+                                    <li>Clear browser cache and cookies</li>
+                                </ol>
+                            </div>
+                        `;
+                }
+                
+                results.innerHTML = solution;
+            }
+            
+            testMicBtn.disabled = false;
+        }
+
+        async function testSpeechRecognition() {
+            if (isListening) {
+                stopAll();
+                return;
+            }
+
+            log('🗣️ Testing speech recognition...');
+            updateStatus('Testing speech recognition...', 'info');
+            
+            const testSpeechBtn = document.getElementById('testSpeechBtn');
+            testSpeechBtn.textContent = 'Stop Speech Test';
+
+            try {
+                // Check speech recognition support
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                
+                if (!SpeechRecognition) {
+                    throw new Error('Speech Recognition not supported in this browser');
+                }
+
+                log('✅ Speech Recognition API is available');
+
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US'; // Start with English for simplicity
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    log('🎤 Speech recognition started - say something!', 'success');
+                    updateStatus('Listening... Say something!', 'success');
+                };
+
+                recognition.onresult = (event) => {
+                    let transcript = '';
+                    let confidence = 0;
+                    
+                    for (let i = 0; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                        confidence = event.results[i][0].confidence || 0;
+                    }
+                    
+                    if (transcript.trim()) {
+                        log(`👂 Heard: "${transcript}" (confidence: ${Math.round(confidence * 100)}%)`, 'success');
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    log(`❌ Speech recognition error: ${event.error}`, 'error');
+                    
+                    let errorSolution = '';
+                    switch (event.error) {
+                        case 'network':
+                            errorSolution = 'Network error - check internet connection';
+                            break;
+                        case 'not-allowed':
+                            errorSolution = 'Permission denied - allow microphone access';
+                            break;
+                        case 'no-speech':
+                            errorSolution = 'No speech detected - try speaking louder';
+                            break;
+                        case 'audio-capture':
+                            errorSolution = 'Audio capture failed - check microphone';
+                            break;
+                        case 'service-not-allowed':
+                            errorSolution = 'Speech service not allowed - check browser settings';
+                            break;
+                        default:
+                            errorSolution = 'Unknown speech recognition error';
+                    }
+                    
+                    updateStatus(`Speech recognition error: ${errorSolution}`, 'error');
+                    stopAll();
+                };
+
+                recognition.onend = () => {
+                    log('⏹️ Speech recognition ended');
+                    isListening = false;
+                    testSpeechBtn.textContent = 'Test Speech Recognition';
+                    updateStatus('Speech recognition test completed', 'info');
+                };
+
+                recognition.start();
+
+            } catch (error) {
+                log(`❌ Failed to start speech recognition: ${error.message}`, 'error');
+                updateStatus('Speech recognition failed to start', 'error');
+                isListening = false;
+                testSpeechBtn.textContent = 'Test Speech Recognition';
+                
+                const results = document.getElementById('results');
+                results.innerHTML += `
+                    <div class="error">
+                        <h3>❌ Speech Recognition Error</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p><strong>Solutions:</strong></p>
+                        <ol>
+                            <li>Use Chrome, Edge, or Safari browser</li>
+                            <li>Make sure you have internet connection</li>
+                            <li>Enable microphone permissions first</li>
+                            <li>Try refreshing the page</li>
+                        </ol>
+                    </div>
+                `;
+            }
+        }
+
+        function stopAll() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+                log('⏹️ Microphone stream stopped');
+            }
+            
+            if (recognition) {
+                recognition.stop();
+                recognition = null;
+            }
+            
+            isListening = false;
+            document.getElementById('testSpeechBtn').textContent = 'Test Speech Recognition';
+            document.getElementById('testSpeechBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = true;
+            updateStatus('All tests stopped', 'info');
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            log('🚀 Simple microphone test loaded');
+            log('📍 Current URL: ' + window.location.href);
+            
+            // Check basic requirements
+            if (window.location.protocol === 'file:') {
+                log('⚠️ Running from file:// - this may cause issues');
+                log('💡 For best results, serve from localhost or HTTPS');
+            }
+        });
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            stopAll();
+        });
+    </script>
+</body>
+</html>

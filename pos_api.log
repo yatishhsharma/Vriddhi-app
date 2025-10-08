@@ -1,0 +1,32 @@
+2025-09-21 19:37:18,669 - __main__ - INFO - Database not found, initializing...
+2025-09-21 19:37:18,677 - database.init_db - INFO - Connected to SQLite database: C:\Users\shukla\Desktop\SECURE APP\pos-app - Copy\backend\database\sharks_pos.db
+2025-09-21 19:37:18,677 - database.init_db - INFO - Starting database initialization...
+2025-09-21 19:37:18,750 - database.init_db - INFO - All tables created successfully
+2025-09-21 19:37:18,767 - database.init_db - INFO - Database triggers created successfully
+2025-09-21 19:37:18,771 - database.init_db - INFO - Inserted 51 menu items
+2025-09-21 19:37:18,775 - database.init_db - INFO - Inserted 10 default settings
+2025-09-21 19:37:18,779 - database.init_db - INFO - Database initialization completed successfully!
+2025-09-21 19:37:18,938 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.27:5000
+2025-09-21 19:37:18,938 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-09-21 19:37:18,941 - werkzeug - INFO -  * Restarting with stat
+2025-09-21 19:37:19,286 - werkzeug - WARNING -  * Debugger is active!
+2025-09-21 19:37:19,291 - werkzeug - INFO -  * Debugger PIN: 144-509-946
+2025-09-21 19:37:27,203 - __main__ - INFO - [679dc716] GET /api/health
+2025-09-21 19:37:27,205 - __main__ - INFO - [679dc716] Response: 200
+2025-09-21 19:37:27,206 - werkzeug - INFO - 127.0.0.1 - - [21/Sep/2025 19:37:27] "GET /api/health HTTP/1.1" 200 -
+2025-09-21 19:37:29,241 - __main__ - INFO - [99d9e484] GET /api/menu
+2025-09-21 19:37:29,244 - __main__ - INFO - [99d9e484] Response: 200
+2025-09-21 19:37:29,244 - werkzeug - INFO - 127.0.0.1 - - [21/Sep/2025 19:37:29] "GET /api/menu HTTP/1.1" 200 -
+2025-09-21 19:37:31,272 - __main__ - INFO - [f7d891d6] GET /api/customers
+2025-09-21 19:37:31,275 - __main__ - INFO - [f7d891d6] Response: 200
+2025-09-21 19:37:31,275 - werkzeug - INFO - 127.0.0.1 - - [21/Sep/2025 19:37:31] "GET /api/customers HTTP/1.1" 200 -
+2025-09-21 19:37:33,319 - __main__ - INFO - [2125f0f7] GET /api/stats/dashboard
+2025-09-21 19:37:40,376 - __main__ - INFO - [940d6288] POST /api/orders
+2025-09-21 19:37:51,982 - __main__ - INFO - [940d6288] Response: 201
+2025-09-21 19:37:51,983 - werkzeug - INFO - 127.0.0.1 - - [21/Sep/2025 19:37:51] "[35m[1mPOST /api/orders HTTP/1.1[0m" 201 -
+2025-09-21 19:37:51,985 - __main__ - INFO - [2125f0f7] Response: 200
+2025-09-21 19:37:51,985 - werkzeug - INFO - 127.0.0.1 - - [21/Sep/2025 19:37:51] "GET /api/stats/dashboard HTTP/1.1" 200 -
+2025-09-21 19:38:04,440 - werkzeug - INFO -  * Detected change in 'C:\\Users\\shukla\\Desktop\\SECURE APP\\pos-app - Copy\\backend\\database\\init_db.py', reloading
